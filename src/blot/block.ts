@@ -108,7 +108,7 @@ class BlockBlot extends ParentBlot implements Formattable {
 
   public replaceWith(name: string | Blot, value?: any): Blot {
     const replacement = super.replaceWith(name, value) as BlockBlot;
-    this.attributes.copy(replacement);
+    this.attributes.copy(replacement, this);
     return replacement;
   }
 

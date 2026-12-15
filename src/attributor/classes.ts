@@ -2,24 +2,32 @@ import Attributor from './attributor.js';
 import Registry, { findBlotAndRegistry } from '../registry.js';
 import ClassAttributor from './class.js';
 import Scope from '../scope.js';
+import type ParentBlot from '../blot/abstract/parent.js';
 
 
-function inlineClassToObject(el: HTMLElement): [Record<string, boolean>, Record<string, Attributor>, Record<string, string>] {
+function inlineClassToObject(
+  el: HTMLElement,
+  blot?: ParentBlot,
+): [Record<string, boolean>, Record<string, Attributor>, Record<string, string>] {
     const klass = el.getAttribute('class') || '';
     const out: Record<string, boolean> = {};
-    const reg = findBlotAndRegistry(el).registry;
+    const { registry: reg, blot: blotFound } = findBlotAndRegistry(el);
+    blot = blot ?? blotFound as ParentBlot | undefined;
     const classes: Record<string, Attributor> = {};
     const overrides: Record<string, string> = {};
 
     klass?.split(' ').map(cls => cls.trim()).filter(cls => !!cls).forEach((klassName) => {
-        const prefix = klassName.split('-').slice(0, -1).join('-');
-        const attributor = reg?.query(prefix, Scope.ATTRIBUTE)
-        if (attributor && attributor instanceof ClassAttributor) {
-            classes[klassName] = attributor;
-            overrides[attributor.attrName] = klassName;
-        } else {
-            out[klassName] = true;
-        }
+      if (blot?.statics.className === klassName || klassName.startsWith('hljs-')) {
+        return;
+      }
+      const prefix = klassName.split('-').slice(0, -1).join('-');
+      const attributor = reg?.query(prefix, Scope.ATTRIBUTE)
+      if (attributor && attributor instanceof ClassAttributor) {
+        classes[klassName] = attributor;
+        overrides[attributor.attrName] = klassName;
+      } else {
+        out[klassName] = true;
+      }
     });
 
     return [out, classes, overrides];
@@ -111,8 +119,8 @@ class ClassesAttributor extends Attributor {
     }
   }
 
-  public value(node: HTMLElement): any {
-    const val = inlineClassToObject(node)[0];
+  public value(node: HTMLElement, owner?: ParentBlot): any {
+    const val = inlineClassToObject(node, owner)[0];
     if (Object.keys(val).length === 0) {
       return undefined;
     }

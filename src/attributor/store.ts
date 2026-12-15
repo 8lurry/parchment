@@ -7,6 +7,7 @@ import StyleAttributor from './style.js';
 import type ScrollBlot from '../blot/scroll.js';
 import StylesAttributor, { Styles } from './styles.js';
 import ClassesAttributor, { Classes } from './classes.js';
+import type ParentBlot from '../blot/abstract/parent.js';
 
 export function formatValues(attributes: Record<string, Attributor>, domNode: HTMLElement): Record<string, any> {
   return Object.keys(attributes).reduce(
@@ -79,15 +80,15 @@ class AttributorStore {
     collectFormats(this.domNode, blot.scroll, this.attributes);
   }
 
-  public copy(target: Formattable): void {
+  public copy(target: Formattable, owner?: ParentBlot): void {
     Object.keys(this.attributes).forEach((key) => {
-      const value = this.attributes[key].value(this.domNode);
+      const value = this.attributes[key].value(this.domNode, owner);
       target.format(key, value);
     });
   }
 
-  public move(target: Formattable): void {
-    this.copy(target);
+  public move(target: Formattable, owner?: ParentBlot): void {
+    this.copy(target, owner);
     Object.keys(this.attributes).forEach((key) => {
       this.attributes[key].remove(this.domNode);
     });

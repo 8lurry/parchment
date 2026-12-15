@@ -4,6 +4,7 @@ import {
   type BlotConstructor,
   type Root,
 } from './blot/abstract/blot.js';
+import type ParentBlot from './blot/abstract/parent.js';
 import ParchmentError from './error.js';
 import Scope from './scope.js';
 
@@ -173,7 +174,7 @@ export default class Registry implements RegistryInterface {
 }
 
 export function findBlotAndRegistry(node: Node): {
-  blot: Blot | null,
+  blot: ParentBlot | Blot | null,
   registry: Registry | null,
 } {
   const blot = Registry.find(node);

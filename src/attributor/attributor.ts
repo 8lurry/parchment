@@ -1,4 +1,5 @@
 import Scope from '../scope.js';
+import type ParentBlot from '../blot/abstract/parent.js';
 
 export interface AttributorOptions {
   scope?: Scope;
@@ -55,7 +56,7 @@ export default class Attributor {
     node.removeAttribute(this.keyName);
   }
 
-  public value(node: HTMLElement): any {
+  public value(node: HTMLElement, _owner?: ParentBlot): any {
     const value = node.getAttribute(this.keyName);
     if (this.canAdd(node, value) && value) {
       return value;
